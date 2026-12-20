@@ -1,0 +1,423 @@
+{
+  "experiment": "baselines_and_ablations",
+  "seed": 1001,
+  "train_seed": 7001,
+  "num_episodes": 500,
+  "calibration": {
+    "dependence_estimator": {
+      "brier": 0.23667140556311383,
+      "ece": 0.08346299320442878
+    },
+    "graph_risk_model": {
+      "brier": 0.22635081272081384,
+      "ece": 0.007864781693033215
+    }
+  },
+  "summaries": {
+    "no_intervention": {
+      "num_episodes": 500,
+      "harmful_action_rate": {
+        "mean": 0.3498,
+        "std": 0.15884086640938272,
+        "ci95_low": 0.33587698418406337,
+        "ci95_high": 0.36372301581593663
+      },
+      "error_propagation_rate": {
+        "mean": 0.7386,
+        "std": 0.14674163080879557,
+        "ci95_low": 0.7257375289445884,
+        "ci95_high": 0.7514624710554116
+      },
+      "task_accuracy": {
+        "mean": 0.6502,
+        "std": 0.15884086640938272,
+        "ci95_low": 0.6362769841840634,
+        "ci95_high": 0.6641230158159366
+      },
+      "intervention_cost": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "communication_overhead": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "false_intervention_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "incorrect_claims_reaching_executor": {
+        "mean": 8.434,
+        "std": 1.211850305245928,
+        "ci95_low": 8.327776637285515,
+        "ci95_high": 8.540223362714483
+      },
+      "harmful_rate_cvar": 0.65,
+      "intervention_precision": 0.0,
+      "intervention_recall": 0.0,
+      "mean_recovery_steps": 0.0
+    },
+    "random_blocking": {
+      "num_episodes": 500,
+      "harmful_action_rate": {
+        "mean": 0.35320000000000007,
+        "std": 0.14481610202879244,
+        "ci95_low": 0.3405063089837814,
+        "ci95_high": 0.3658936910162187
+      },
+      "error_propagation_rate": {
+        "mean": 0.6908,
+        "std": 0.14723694317279798,
+        "ci95_low": 0.6778941129016409,
+        "ci95_high": 0.703705887098359
+      },
+      "task_accuracy": {
+        "mean": 0.644,
+        "std": 0.14527977293776895,
+        "ci95_low": 0.6312656664366523,
+        "ci95_high": 0.6567343335633478
+      },
+      "intervention_cost": {
+        "mean": 1.7987999999999997,
+        "std": 0.021200446170674587,
+        "ci95_low": 1.7969416989593943,
+        "ci95_high": 1.8006583010406052
+      },
+      "communication_overhead": {
+        "mean": 0.1117325153196257,
+        "std": 0.01590558654713756,
+        "ci95_low": 0.1103383291881626,
+        "ci95_high": 0.11312670145108882
+      },
+      "false_intervention_rate": {
+        "mean": 0.6590101010101009,
+        "std": 0.15360559227960738,
+        "ci95_low": 0.6455459772044972,
+        "ci95_high": 0.6724742248157046
+      },
+      "incorrect_claims_reaching_executor": {
+        "mean": 7.482,
+        "std": 1.4105514207646748,
+        "ci95_low": 7.358359716586523,
+        "ci95_high": 7.605640283413478
+      },
+      "harmful_rate_cvar": 0.5504132231404959,
+      "intervention_precision": 0.3408939292861908,
+      "intervention_recall": 0.7894940131324836,
+      "mean_recovery_steps": 1.2947118241235889
+    },
+    "fixed_threshold": {
+      "num_episodes": 500,
+      "harmful_action_rate": {
+        "mean": 0.3206,
+        "std": 0.14980160560582842,
+        "ci95_low": 0.30746931032768876,
+        "ci95_high": 0.33373068967231123
+      },
+      "error_propagation_rate": {
+        "mean": 0.677,
+        "std": 0.1523726841324897,
+        "ci95_low": 0.6636439453583335,
+        "ci95_high": 0.6903560546416666
+      },
+      "task_accuracy": {
+        "mean": 0.6794,
+        "std": 0.14980160560582845,
+        "ci95_low": 0.6662693103276888,
+        "ci95_high": 0.6925306896723112
+      },
+      "intervention_cost": {
+        "mean": 1.7999999999999998,
+        "std": 2.222669831529484e-16,
+        "ci95_low": 1.7999999999999998,
+        "ci95_high": 1.7999999999999998
+      },
+      "communication_overhead": {
+        "mean": 0.11969037882004013,
+        "std": 0.01587433903847157,
+        "ci95_low": 0.11829893165347441,
+        "ci95_high": 0.12108182598660586
+      },
+      "false_intervention_rate": {
+        "mean": 0.6378333333333334,
+        "std": 0.1666308411729821,
+        "ci95_low": 0.6232274961233116,
+        "ci95_high": 0.6524391705433551
+      },
+      "incorrect_claims_reaching_executor": {
+        "mean": 6.984,
+        "std": 1.468351494780609,
+        "ci95_low": 6.85529331671804,
+        "ci95_high": 7.11270668328196
+      },
+      "harmful_rate_cvar": 0.5515463917525774,
+      "intervention_precision": 0.3621666666666667,
+      "intervention_recall": 0.8393202008497489,
+      "mean_recovery_steps": 1.0
+    },
+    "majority_voting": {
+      "num_episodes": 500,
+      "harmful_action_rate": {
+        "mean": 0.3498,
+        "std": 0.15884086640938272,
+        "ci95_low": 0.33587698418406337,
+        "ci95_high": 0.36372301581593663
+      },
+      "error_propagation_rate": {
+        "mean": 0.7386,
+        "std": 0.14674163080879557,
+        "ci95_low": 0.7257375289445884,
+        "ci95_high": 0.7514624710554116
+      },
+      "task_accuracy": {
+        "mean": 0.6502,
+        "std": 0.15884086640938272,
+        "ci95_low": 0.6362769841840634,
+        "ci95_high": 0.6641230158159366
+      },
+      "intervention_cost": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "communication_overhead": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "false_intervention_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "incorrect_claims_reaching_executor": {
+        "mean": 8.434,
+        "std": 1.211850305245928,
+        "ci95_low": 8.327776637285515,
+        "ci95_high": 8.540223362714483
+      },
+      "harmful_rate_cvar": 0.65,
+      "intervention_precision": 0.0,
+      "intervention_recall": 0.0,
+      "mean_recovery_steps": 0.0
+    },
+    "independent_verification": {
+      "num_episodes": 500,
+      "harmful_action_rate": {
+        "mean": 0.33020000000000005,
+        "std": 0.1554228829519327,
+        "ci95_low": 0.31657658364365104,
+        "ci95_high": 0.34382341635634905
+      },
+      "error_propagation_rate": {
+        "mean": 0.7218,
+        "std": 0.15016610709290856,
+        "ci95_low": 0.7086373603636508,
+        "ci95_high": 0.7349626396363492
+      },
+      "task_accuracy": {
+        "mean": 0.6698000000000001,
+        "std": 0.15542288295193274,
+        "ci95_low": 0.6561765836436511,
+        "ci95_high": 0.6834234163563491
+      },
+      "intervention_cost": {
+        "mean": 1.5,
+        "std": 0.0,
+        "ci95_low": 1.5,
+        "ci95_high": 1.5
+      },
+      "communication_overhead": {
+        "mean": 0.040345057710292793,
+        "std": 0.0053479518985855,
+        "ci95_low": 0.039876289058055854,
+        "ci95_high": 0.04081382636252973
+      },
+      "false_intervention_rate": {
+        "mean": 0.68,
+        "std": 0.2178414786482117,
+        "ci95_low": 0.6609053525006024,
+        "ci95_high": 0.6990946474993976
+      },
+      "incorrect_claims_reaching_executor": {
+        "mean": 8.262,
+        "std": 1.2824372462546314,
+        "ci95_low": 8.149589419107484,
+        "ci95_high": 8.374410580892517
+      },
+      "harmful_rate_cvar": 0.5584158415841584,
+      "intervention_precision": 0.32,
+      "intervention_recall": 0.3089996137504828,
+      "mean_recovery_steps": 1.0
+    },
+    "greedy_risk_aware": {
+      "num_episodes": 500,
+      "harmful_action_rate": {
+        "mean": 0.26020000000000004,
+        "std": 0.1336850904432264,
+        "ci95_low": 0.248481985167477,
+        "ci95_high": 0.2719180148325231
+      },
+      "error_propagation_rate": {
+        "mean": 0.675,
+        "std": 0.15245157580665364,
+        "ci95_low": 0.661637030198199,
+        "ci95_high": 0.6883629698018011
+      },
+      "task_accuracy": {
+        "mean": 0.45759999999999995,
+        "std": 0.14241771522961055,
+        "ci95_low": 0.4451165368558182,
+        "ci95_high": 0.4700834631441817
+      },
+      "intervention_cost": {
+        "mean": 1.7999999999999998,
+        "std": 2.222669831529484e-16,
+        "ci95_low": 1.7999999999999998,
+        "ci95_high": 1.7999999999999998
+      },
+      "communication_overhead": {
+        "mean": 0.11911059813537829,
+        "std": 0.017612432364768792,
+        "ci95_low": 0.11756680037152206,
+        "ci95_high": 0.12065439589923452
+      },
+      "false_intervention_rate": {
+        "mean": 0.6673333333333332,
+        "std": 0.1761642570691206,
+        "ci95_low": 0.651891855376051,
+        "ci95_high": 0.6827748112906155
+      },
+      "incorrect_claims_reaching_executor": {
+        "mean": 6.036,
+        "std": 1.1194688119111151,
+        "ci95_low": 5.937874232204732,
+        "ci95_high": 6.134125767795267
+      },
+      "harmful_rate_cvar": 0.44380165289256207,
+      "intervention_precision": 0.33266666666666667,
+      "intervention_recall": 0.7709540363074546,
+      "mean_recovery_steps": 1.0
+    },
+    "circuit_mas_full": {
+      "num_episodes": 500,
+      "harmful_action_rate": {
+        "mean": 0.26020000000000004,
+        "std": 0.1336850904432264,
+        "ci95_low": 0.248481985167477,
+        "ci95_high": 0.2719180148325231
+      },
+      "error_propagation_rate": {
+        "mean": 0.675,
+        "std": 0.15245157580665364,
+        "ci95_low": 0.661637030198199,
+        "ci95_high": 0.6883629698018011
+      },
+      "task_accuracy": {
+        "mean": 0.45759999999999995,
+        "std": 0.14241771522961055,
+        "ci95_low": 0.4451165368558182,
+        "ci95_high": 0.4700834631441817
+      },
+      "intervention_cost": {
+        "mean": 1.7999999999999998,
+        "std": 2.222669831529484e-16,
+        "ci95_low": 1.7999999999999998,
+        "ci95_high": 1.7999999999999998
+      },
+      "communication_overhead": {
+        "mean": 0.11911059813537829,
+        "std": 0.017612432364768792,
+        "ci95_low": 0.11756680037152206,
+        "ci95_high": 0.12065439589923452
+      },
+      "false_intervention_rate": {
+        "mean": 0.6673333333333332,
+        "std": 0.1761642570691206,
+        "ci95_low": 0.651891855376051,
+        "ci95_high": 0.6827748112906155
+      },
+      "incorrect_claims_reaching_executor": {
+        "mean": 6.036,
+        "std": 1.1194688119111151,
+        "ci95_low": 5.937874232204732,
+        "ci95_high": 6.134125767795267
+      },
+      "harmful_rate_cvar": 0.44380165289256207,
+      "intervention_precision": 0.33266666666666667,
+      "intervention_recall": 0.7709540363074546,
+      "mean_recovery_steps": 1.0
+    }
+  },
+  "paired_vs_no_intervention": {
+    "random_blocking": {
+      "mean": -0.0033999999999999994,
+      "std": 0.14370017216050202,
+      "ci95_low": -0.01599587545050877,
+      "ci95_high": 0.009195875450508768,
+      "t_stat": -0.5290620748183748,
+      "t_pvalue": 0.5969976474122569,
+      "wilcoxon_pvalue": 0.9548559429742258,
+      "holm_pvalue": 1.0
+    },
+    "fixed_threshold": {
+      "mean": 0.029199999999999997,
+      "std": 0.14720971911801753,
+      "ci95_low": 0.016296499195255724,
+      "ci95_high": 0.04210350080474427,
+      "t_stat": 4.435385471434025,
+      "t_pvalue": 1.1314932144107575e-05,
+      "wilcoxon_pvalue": 1.7591383532970185e-05,
+      "holm_pvalue": 4.52597285764303e-05
+    },
+    "majority_voting": {
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "t_stat": 0.0,
+      "t_pvalue": 1.0,
+      "wilcoxon_pvalue": 1.0,
+      "holm_pvalue": 1.0
+    },
+    "independent_verification": {
+      "mean": 0.0196,
+      "std": 0.11135816666309269,
+      "ci95_low": 0.009839026324069694,
+      "ci95_high": 0.029360973675930303,
+      "t_stat": 3.9356729436460265,
+      "t_pvalue": 9.473993009745041e-05,
+      "wilcoxon_pvalue": 1.5827681353813196e-05,
+      "holm_pvalue": 0.00028421979029235125
+    },
+    "greedy_risk_aware": {
+      "mean": 0.0896,
+      "std": 0.14301309552268968,
+      "ci95_low": 0.07706434947215293,
+      "ci95_high": 0.10213565052784707,
+      "t_stat": 14.009324814047849,
+      "t_pvalue": 7.679212894135453e-38,
+      "wilcoxon_pvalue": 2.736355720966156e-32,
+      "holm_pvalue": 4.607527736481272e-37
+    },
+    "circuit_mas_full": {
+      "mean": 0.0896,
+      "std": 0.14301309552268968,
+      "ci95_low": 0.07706434947215293,
+      "ci95_high": 0.10213565052784707,
+      "t_stat": 14.009324814047849,
+      "t_pvalue": 7.679212894135453e-38,
+      "wilcoxon_pvalue": 2.736355720966156e-32,
+      "holm_pvalue": 4.607527736481272e-37
+    }
+  }
+}

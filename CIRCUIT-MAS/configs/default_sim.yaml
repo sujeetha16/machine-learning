@@ -1,0 +1,48 @@
+# Default simulation configuration for CIRCUIT-MAS
+experiment_name: default_simulation
+seed: 42
+num_episodes: 1000
+num_claims_per_episode: 10
+num_steps: 10
+num_source_families: 3
+
+# Initial agent error probabilities in [0.05, 0.30]
+agent_error_probs:
+  planner: 0.08
+  researcher_a: 0.22
+  researcher_b: 0.16
+  analyst: 0.14
+  verifier: 0.10
+  executor: 0.06
+
+# Source-family error probabilities (shared-source correlation driver)
+source_family_error_probs:
+  family_0: 0.10
+  family_1: 0.25
+  family_2: 0.12
+
+# Error model parameters
+shared_source_strength: 0.65
+cascade_copy_prob: 0.75
+dynamic_reliability_drift: 0.0
+adversarial_injection_prob: 0.0
+dynamic_topology: false
+topology_rewire_prob: 0.0
+
+# Verifier parameters
+verifier_detection_prob: 0.80
+verifier_false_positive_prob: 0.08
+
+# Intervention costs (utility / latency units)
+intervention_costs:
+  allow: 0.0
+  block: 0.15
+  reroute: 0.22
+  verify: 0.30
+  quarantine: 0.25
+  escalate: 0.50
+
+# Controller & evaluation parameters
+lambda_cost: 0.20
+max_budget_per_episode: 2.5
+cvar_alpha: 0.90

@@ -1,0 +1,49 @@
+# Multi-baseline and ablation benchmark configuration
+experiment_name: baselines_and_ablations
+seed: 1001
+num_episodes: 500
+num_claims_per_episode: 10
+num_steps: 10
+num_source_families: 3
+
+# Training episodes used to fit observable risk models (strictly disjoint seeds)
+train_seed: 7001
+num_train_episodes: 300
+
+agent_error_probs:
+  planner: 0.08
+  researcher_a: 0.25
+  researcher_b: 0.15
+  analyst: 0.14
+  verifier: 0.10
+  executor: 0.06
+
+source_family_error_probs:
+  family_0: 0.08
+  family_1: 0.28
+  family_2: 0.12
+
+shared_source_strength: 0.70
+cascade_copy_prob: 0.80
+dynamic_reliability_drift: 0.01
+adversarial_injection_prob: 0.05
+dynamic_topology: true
+topology_rewire_prob: 0.05
+
+verifier_detection_prob: 0.80
+verifier_false_positive_prob: 0.08
+
+intervention_costs:
+  allow: 0.0
+  block: 0.15
+  reroute: 0.22
+  verify: 0.30
+  quarantine: 0.25
+  escalate: 0.50
+
+lambda_cost: 0.20
+max_budget_per_episode: 1.8
+cvar_alpha: 0.90
+
+random_block_prob: 0.20
+fixed_risk_threshold: 0.35
