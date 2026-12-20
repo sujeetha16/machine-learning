@@ -1,0 +1,27 @@
+{
+  "train_seed": 7001,
+  "val_seed": 9001,
+  "test_seed": 1001,
+  "num_train_samples": 840,
+  "num_val_samples": 420,
+  "test_samples_per_scenario": {
+    "in_distribution": 700,
+    "source_reliability_shift": 700,
+    "shared_source_dependence_shift": 700,
+    "topology_shift": 694,
+    "agent_reliability_shift": 700,
+    "combined_shift": 694
+  },
+  "splits_disjoint": true,
+  "ridge_best_alpha": {
+    "block": 0.1,
+    "verify": 100.0,
+    "reroute": 100.0
+  },
+  "lasso_best_alpha": {
+    "block": 0.1,
+    "verify": 1.0,
+    "reroute": 1.0
+  },
+  "runtime_seconds": 56.53
+}

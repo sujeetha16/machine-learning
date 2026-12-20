@@ -1,0 +1,57 @@
+# V3-B Scenario 4: Dynamic Communication Topology Shift (outage, shortcuts, edge corruption & cost)
+experiment_name: v3_topology_shift
+seed: 1001
+num_episodes: 300
+num_claims_per_episode: 10
+num_steps: 10
+num_source_families: 3
+
+agent_error_probs:
+  planner: 0.08
+  researcher_a: 0.22
+  researcher_b: 0.16
+  analyst: 0.14
+  verifier: 0.10
+  executor: 0.06
+
+source_family_error_probs:
+  family_0: 0.10
+  family_1: 0.25
+  family_2: 0.12
+
+shared_source_strength: 0.65
+cascade_copy_prob: 0.75
+adversarial_injection_prob: 0.02
+dynamic_topology: true
+topology_rewire_prob: 0.10
+verifier_detection_prob: 0.80
+verifier_false_positive_prob: 0.08
+
+intervention_costs:
+  allow: 0.0
+  block: 0.15
+  reroute: 0.22
+  verify: 0.30
+  quarantine: 0.25
+  escalate: 0.50
+
+max_budget_per_episode: 1.8
+omission_cost_weight: 0.5
+
+dynamic_scenario:
+  enabled: true
+  scenario_name: topology_shift
+  topology:
+    outage_agent: researcher_b
+    outage_steps: [3, 4]
+    extra_edges_at_step:
+      1:
+        - [researcher_a, executor]
+    remove_edges_at_step:
+      2:
+        - [researcher_b, verifier]
+    edge_corruption_probs:
+      "researcher_a->executor": 0.20
+    edge_cost_multipliers:
+      "verifier->executor": 1.25
+    step_cost_multiplier_per_step: 0.05

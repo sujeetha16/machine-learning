@@ -6,6 +6,7 @@ import networkx as nx
 import numpy as np
 
 from simulator.agent import DEFAULT_AGENTS
+from simulator.dynamic_config import DynamicTopologyConfig
 
 # Base directed multi-agent information-flow topology
 BASE_EDGES: tuple[tuple[str, str], ...] = (
@@ -58,6 +59,48 @@ def sample_temporal_graph(
         if g.has_edge(*removable):
             g.remove_edge(*removable)
 
+    return g
+
+
+def validate_graph_structure(graph: nx.DiGraph) -> bool:
+    """Validate that a communication graph has valid agent nodes and no self-loops."""
+    if not isinstance(graph, nx.DiGraph):
+        return False
+    valid_nodes = set(DEFAULT_AGENTS)
+    for node in graph.nodes:
+        if node not in valid_nodes:
+            return False
+    for u, v in graph.edges:
+        if u == v or u not in valid_nodes or v not in valid_nodes:
+            return False
+    return True
+
+
+def apply_dynamic_topology_rules(
+    graph: nx.DiGraph,
+    step: int,
+    topo_cfg: DynamicTopologyConfig,
+) -> nx.DiGraph:
+    """Apply deterministic step-indexed edge additions, removals, and agent outages."""
+    g = graph.copy()
+    valid_nodes = set(DEFAULT_AGENTS)
+
+    for u, v in topo_cfg.extra_edges_at_step.get(step, ()):
+        if u in valid_nodes and v in valid_nodes and u != v:
+            g.add_edge(u, v)
+
+    for u, v in topo_cfg.remove_edges_at_step.get(step, ()):
+        if g.has_edge(u, v):
+            g.remove_edge(u, v)
+
+    if topo_cfg.outage_agent is not None and step in topo_cfg.outage_steps:
+        out_agent = topo_cfg.outage_agent
+        if out_agent in g:
+            g.remove_edges_from(list(g.in_edges(out_agent)))
+            g.remove_edges_from(list(g.out_edges(out_agent)))
+
+    if not validate_graph_structure(g):
+        raise ValueError(f"Dynamic topology transition at step {step} produced an invalid graph.")
     return g
 
 

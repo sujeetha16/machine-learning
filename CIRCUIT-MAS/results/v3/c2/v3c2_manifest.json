@@ -1,0 +1,70 @@
+{
+  "train_seed": 7001,
+  "val_seed": 9001,
+  "test_seed": 1001,
+  "train_regime": "LOO_mixed_no_combined_shift",
+  "models": [
+    "ridge",
+    "lasso",
+    "interaction_ridge",
+    "random_forest",
+    "hist_gb"
+  ],
+  "best_params": {
+    "ridge": {
+      "block": 0.1,
+      "verify": 0.1,
+      "reroute": 10.0
+    },
+    "lasso": {
+      "block": 0.0005,
+      "verify": 0.01,
+      "reroute": 0.0005
+    },
+    "interaction_ridge": {
+      "block": 1.0,
+      "verify": 0.1,
+      "reroute": 1.0
+    },
+    "random_forest": {
+      "block": 4,
+      "verify": 4,
+      "reroute": 4
+    },
+    "hist_gb": {
+      "block": 3,
+      "verify": 3,
+      "reroute": 3
+    }
+  },
+  "paired_abs_err_ridge_minus_interaction_ridge": {
+    "in_distribution": {
+      "mean": -3.05918614422659e-05,
+      "std": 0.0095150762583513,
+      "ci95_low": -0.0007354785750338162,
+      "ci95_high": 0.0006742948521492844,
+      "t_stat": -0.08506338291061234,
+      "t_pvalue": 0.9322353581581794,
+      "wilcoxon_pvalue": 0.849512961240135
+    },
+    "topology_shift": {
+      "mean": 0.010756393230047259,
+      "std": 0.0461533056532156,
+      "ci95_low": 0.0073225604021885824,
+      "ci95_high": 0.014190226057905934,
+      "t_stat": 6.139649711497344,
+      "t_pvalue": 1.3923887169089463e-09,
+      "wilcoxon_pvalue": 1.1545162731481085e-08
+    },
+    "combined_shift": {
+      "mean": 0.02199608358736734,
+      "std": 0.055835537383817385,
+      "ci95_low": 0.01784188707823118,
+      "ci95_high": 0.026150280096503498,
+      "t_stat": 10.378017442464445,
+      "t_pvalue": 1.493710362494451e-23,
+      "wilcoxon_pvalue": 6.83346316081791e-22
+    }
+  },
+  "runtime_seconds": 158.92
+}

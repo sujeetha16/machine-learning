@@ -1,0 +1,46 @@
+# V3-B Scenario 3: Shared-Source Dependence Shift (independent -> strongly coupled)
+experiment_name: v3_shared_source_dependence_shift
+seed: 1001
+num_episodes: 300
+num_claims_per_episode: 10
+num_steps: 10
+num_source_families: 3
+
+agent_error_probs:
+  planner: 0.08
+  researcher_a: 0.22
+  researcher_b: 0.16
+  analyst: 0.14
+  verifier: 0.10
+  executor: 0.06
+
+source_family_error_probs:
+  family_0: 0.10
+  family_1: 0.32
+  family_2: 0.12
+
+shared_source_strength: 0.35
+cascade_copy_prob: 0.75
+adversarial_injection_prob: 0.02
+verifier_detection_prob: 0.80
+verifier_false_positive_prob: 0.08
+
+intervention_costs:
+  allow: 0.0
+  block: 0.15
+  reroute: 0.22
+  verify: 0.30
+  quarantine: 0.25
+  escalate: 0.50
+
+max_budget_per_episode: 1.8
+omission_cost_weight: 0.5
+
+dynamic_scenario:
+  enabled: true
+  scenario_name: shared_source_dependence_shift
+  sources:
+    shared_source_prob_start: 0.15
+    shared_source_prob_end: 0.90
+    shared_source_strength_shift_step: 2
+    shared_source_strength_after: 0.85

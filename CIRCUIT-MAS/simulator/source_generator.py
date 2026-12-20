@@ -32,17 +32,19 @@ class SourceFamilyGenerator:
         self,
         claim_ids: list[str],
         rng: np.random.Generator,
+        effective_error_probs: dict[str, float] | None = None,
     ) -> SourceState:
         """Sample hidden correctness for each (claim, source_family) pair."""
+        probs = effective_error_probs if effective_error_probs is not None else self.family_error_probs
         claim_map: dict[str, dict[str, bool]] = {}
         for cid in claim_ids:
             claim_map[cid] = {}
             for fid in self.family_ids:
-                err_p = self.family_error_probs[fid]
+                err_p = float(min(0.95, max(0.01, probs.get(fid, self.family_error_probs[fid]))))
                 claim_map[cid][fid] = bool(rng.random() >= err_p)
         return SourceState(
             family_ids=self.family_ids,
-            family_error_probs=dict(self.family_error_probs),
+            family_error_probs={k: float(probs.get(k, self.family_error_probs[k])) for k in self.family_ids},
             claim_source_correctness=claim_map,
         )
 

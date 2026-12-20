@@ -1,0 +1,14 @@
+{
+  "train_seed": 7001,
+  "val_seed": 9001,
+  "test_seed": 1001,
+  "num_train_ep_per_scenario": 80,
+  "num_val_ep_per_scenario": 40,
+  "num_test_ep_per_scenario": 100,
+  "num_base_features": 16,
+  "num_topology_features": 11,
+  "num_extended_features": 27,
+  "ood_distance_p95_threshold": 7.008034152791251,
+  "ood_distance_vs_abs_err_spearman": 0.1688692744048699,
+  "runtime_seconds": 185.35
+}

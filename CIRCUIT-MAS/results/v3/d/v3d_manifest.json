@@ -1,0 +1,88 @@
+{
+  "train_seed": 7001,
+  "val_seed": 9001,
+  "test_seed": 1001,
+  "num_test_episodes_per_scenario": 120,
+  "calibrated_lambda_cost": 0.05,
+  "validation_lambda_curve": [
+    {
+      "lambda_cost": 0.05,
+      "val_mean_total_loss": 0.19833333333333333
+    },
+    {
+      "lambda_cost": 0.15,
+      "val_mean_total_loss": 0.215
+    },
+    {
+      "lambda_cost": 0.3,
+      "val_mean_total_loss": 0.215
+    },
+    {
+      "lambda_cost": 0.6,
+      "val_mean_total_loss": 0.2
+    }
+  ],
+  "paired_v2_minus_v3d_total_loss": {
+    "in_distribution": {
+      "mean": -0.015000000000000005,
+      "std": 0.12810840997328143,
+      "ci95_low": -0.03792150287650544,
+      "ci95_high": 0.007921502876505433,
+      "t_stat": -1.2826384098110355,
+      "t_pvalue": 0.20211153526627376,
+      "wilcoxon_pvalue": 0.31188792589921954,
+      "holm_pvalue": 0.808446141065095
+    },
+    "source_reliability_shift": {
+      "mean": -0.017500000000000005,
+      "std": 0.12613351602784337,
+      "ci95_low": -0.040068149515390485,
+      "ci95_high": 0.005068149515390474,
+      "t_stat": -1.5198410475173838,
+      "t_pvalue": 0.13120348193487158,
+      "wilcoxon_pvalue": 0.24178014500852674,
+      "holm_pvalue": 0.7872208916092295
+    },
+    "shared_source_dependence_shift": {
+      "mean": -0.013333333333333336,
+      "std": 0.11444666537600068,
+      "ci95_low": -0.03381043995084247,
+      "ci95_high": 0.0071437732841758,
+      "t_stat": -1.2762219693180574,
+      "t_pvalue": 0.2043622524342121,
+      "wilcoxon_pvalue": 0.14035369204747164,
+      "holm_pvalue": 0.808446141065095
+    },
+    "topology_shift": {
+      "mean": 0.0125,
+      "std": 0.11779664859480539,
+      "ci95_low": -0.00857649466706882,
+      "ci95_high": 0.03357649466706882,
+      "t_stat": 1.1624323867421973,
+      "t_pvalue": 0.2473858151026469,
+      "wilcoxon_pvalue": 0.4155941646471284,
+      "holm_pvalue": 0.808446141065095
+    },
+    "agent_reliability_shift": {
+      "mean": -0.02083333333333334,
+      "std": 0.15168290306172444,
+      "ci95_low": -0.04797284821429347,
+      "ci95_high": 0.006306181547626789,
+      "t_stat": -1.5045712317422515,
+      "t_pvalue": 0.13508390722366392,
+      "wilcoxon_pvalue": 0.07976897810183056,
+      "holm_pvalue": 0.7872208916092295
+    },
+    "combined_shift": {
+      "mean": -0.0075000000000000015,
+      "std": 0.12712892946093093,
+      "ci95_low": -0.030246251576563417,
+      "ci95_high": 0.015246251576563416,
+      "t_stat": -0.6462603277959932,
+      "t_pvalue": 0.5193551792837549,
+      "wilcoxon_pvalue": 0.5749128060749726,
+      "holm_pvalue": 0.808446141065095
+    }
+  },
+  "runtime_seconds": 155.04
+}

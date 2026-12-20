@@ -6,8 +6,13 @@ from collections import defaultdict
 from typing import Any, Protocol
 
 from simulator.agent import AgentProfile, build_default_agents
+from simulator.dynamic_config import DynamicScenarioConfig, parse_dynamic_scenario_config
 from simulator.error_model import ErrorModel
-from simulator.graph_generator import downstream_path_count_to_executor, sample_temporal_graph
+from simulator.graph_generator import (
+    apply_dynamic_topology_rules,
+    downstream_path_count_to_executor,
+    sample_temporal_graph,
+)
 from simulator.intervention_engine import InterventionEngine
 from simulator.source_generator import SourceFamilyGenerator
 from simulator.types import (
@@ -47,9 +52,18 @@ class PropagationEngine:
         self.topology_rewire_prob = float(config.get("topology_rewire_prob", 0.0))
         self.max_budget = float(config.get("max_budget_per_episode", 1e9))
 
+        self.dynamic_cfg: DynamicScenarioConfig = parse_dynamic_scenario_config(config)
+        if self.dynamic_cfg.enabled:
+            drift = self.dynamic_cfg.reliability.gradual_drift_per_step
+            agent_drift = self.dynamic_cfg.reliability.agent_specific_drift
+        else:
+            drift = float(config.get("dynamic_reliability_drift", 0.0))
+            agent_drift = None
+
         self.agents: dict[str, AgentProfile] = build_default_agents(
             agent_error_probs=config["agent_error_probs"],
-            drift_per_step=float(config.get("dynamic_reliability_drift", 0.0)),
+            drift_per_step=drift,
+            agent_specific_drift=agent_drift,
         )
         self.source_gen = SourceFamilyGenerator(config["source_family_error_probs"])
         self.error_model = ErrorModel(
@@ -118,15 +132,32 @@ class PropagationEngine:
         omission_cost_weight = float(self.config.get("omission_cost_weight", 0.5))
         remaining_budget = self.max_budget
 
+        # Simulator-only recovery multipliers (never exposed in AgentObservation)
+        agent_recovery_mult: dict[str, float] = {aid: 1.0 for aid in self.agents}
+
         # Frontier of active messages scheduled for forwarding at the next step
         frontier: list[Message] = []
 
         # Step 0: Planner initiates claims and routes them to researchers
         g0 = sample_temporal_graph(0, streams.topology, self.dynamic_topology, self.topology_rewire_prob)
+        if self.dynamic_cfg.enabled:
+            g0 = apply_dynamic_topology_rules(g0, 0, self.dynamic_cfg.topology)
+        step0_share_prob = (
+            self.dynamic_cfg.sources.shared_source_prob_at_step(0, self.num_steps)
+            if self.dynamic_cfg.enabled
+            else 0.50
+        )
+        step0_strength = (
+            self.dynamic_cfg.sources.shared_source_strength_at_step(
+                self.error_model.shared_source_strength, 0
+            )
+            if self.dynamic_cfg.enabled
+            else None
+        )
         for c_idx, cid in enumerate(claim_ids):
             primary_source = self.source_gen.assign_source(streams.sources)
-            # With 50% probability, researcher_b shares researcher_a's source (false consensus!)
-            share_source = bool(streams.sources.random() < 0.50)
+            # With step0_share_prob, researcher_b shares researcher_a's source (false consensus!)
+            share_source = bool(streams.sources.random() < step0_share_prob)
             secondary_source = (
                 primary_source
                 if share_source
@@ -144,6 +175,11 @@ class PropagationEngine:
                     and c_idx == self.injection_claim_index
                     and r_agent == self.injection_agent
                 )
+                shift_d = (
+                    self.dynamic_cfg.reliability.shift_delta_for(r_agent, 0)
+                    if self.dynamic_cfg.enabled
+                    else 0.0
+                )
                 is_ok, origin = self.error_model.sample_initial_claim(
                     agent=self.agents[r_agent],
                     claim_id=cid,
@@ -152,6 +188,9 @@ class PropagationEngine:
                     step=0,
                     rng=streams.errors,
                     force_incorrect=force_err,
+                    shift_delta=shift_d,
+                    recovery_multiplier=agent_recovery_mult[r_agent],
+                    shared_source_strength_override=step0_strength,
                 )
                 if not is_ok:
                     claim_had_error_origin[cid] = True
@@ -196,6 +235,24 @@ class PropagationEngine:
                 self.dynamic_topology,
                 self.topology_rewire_prob,
             )
+            if self.dynamic_cfg.enabled:
+                g_t = apply_dynamic_topology_rules(g_t, step, self.dynamic_cfg.topology)
+                if (
+                    self.dynamic_cfg.sources.source_shift_step is not None
+                    and step == self.dynamic_cfg.sources.source_shift_step
+                    and self.dynamic_cfg.sources.source_shift_overrides
+                ):
+                    eff_probs = {
+                        fid: self.dynamic_cfg.sources.source_error_prob_at_step(
+                            fid, self.source_gen.family_error_probs[fid], step
+                        )
+                        for fid in self.source_gen.family_ids
+                    }
+                    source_state = self.source_gen.sample_episode_sources(
+                        claim_ids,
+                        streams.sources,
+                        effective_error_probs=eff_probs,
+                    )
             next_frontier: list[Message] = []
 
             for parent_msg in frontier:
@@ -220,12 +277,25 @@ class PropagationEngine:
                     msg_counter += 1
 
                     # Propagate ground truth inside simulator ONLY
+                    shift_d = (
+                        self.dynamic_cfg.reliability.shift_delta_for(receiver, step)
+                        if self.dynamic_cfg.enabled
+                        else 0.0
+                    )
+                    edge_corr = (
+                        self.dynamic_cfg.topology.corruption_prob_for(sender, receiver)
+                        if self.dynamic_cfg.enabled
+                        else 0.0
+                    )
                     is_ok, origin = self.error_model.propagate_message(
                         sender_is_correct=parent_msg.ground_truth.is_correct,
                         receiver=self.agents[receiver],
                         step=step,
                         rng=streams.errors,
                         sender_error_origin=parent_msg.ground_truth.error_origin,
+                        shift_delta=shift_d,
+                        recovery_multiplier=agent_recovery_mult[receiver],
+                        edge_corruption_prob=edge_corr,
                     )
 
                     claim_source_agents[(cid, src_id)].add(sender)
@@ -256,7 +326,12 @@ class PropagationEngine:
                     )
 
                     # If budget cannot cover a paid action, fall back to ALLOW
-                    est_cost = self.intervention_engine.cost_of(decision.action)
+                    cost_mult = (
+                        self.dynamic_cfg.topology.cost_multiplier_for(sender, receiver, step)
+                        if self.dynamic_cfg.enabled
+                        else 1.0
+                    )
+                    est_cost = self.intervention_engine.cost_of(decision.action) * cost_mult
                     if est_cost > remaining_budget and decision.action != InterventionAction.ALLOW:
                         decision = InterventionDecision(
                             action=InterventionAction.ALLOW,
@@ -270,9 +345,25 @@ class PropagationEngine:
                         is_correct_hidden=is_ok,
                         rng=streams.interventions,
                     )
+                    effective_cost = outcome.cost * cost_mult if decision.action != InterventionAction.ALLOW else 0.0
 
-                    total_cost += outcome.cost
-                    remaining_budget = max(0.0, remaining_budget - outcome.cost)
+                    total_cost += effective_cost
+                    remaining_budget = max(0.0, remaining_budget - effective_cost)
+
+                    # Pass strictly observable verification outcome back to controller if supported
+                    # (zero ground truth: only VerificationStatus from the intervention itself)
+                    record_fn = getattr(controller, "record_outcome", None)
+                    if callable(record_fn) and decision.action == InterventionAction.VERIFY:
+                        record_fn(obs, outcome.new_status)
+
+                    # Verification recovery updates simulator-only agent reliability multiplier
+                    if (
+                        self.dynamic_cfg.enabled
+                        and decision.action == InterventionAction.VERIFY
+                        and self.dynamic_cfg.reliability.verify_recovery_factor < 1.0
+                    ):
+                        rf = self.dynamic_cfg.reliability.verify_recovery_factor
+                        agent_recovery_mult[sender] = max(0.1, agent_recovery_mult[sender] * rf)
 
                     if not is_ok:
                         num_incorrect_messages += 1
@@ -356,7 +447,7 @@ class PropagationEngine:
                             source_id=src_id,
                             parent_message_id=obs.parent_message_id,
                             action=decision.action,
-                            cost=outcome.cost,
+                            cost=effective_cost,
                             reached_executor=reached_exec,
                             is_correct=is_ok,
                             error_origin=origin,

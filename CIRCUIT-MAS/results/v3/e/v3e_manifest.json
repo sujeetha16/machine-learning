@@ -1,0 +1,76 @@
+{
+  "train_seed": 7001,
+  "val_seed": 9001,
+  "test_seed": 1001,
+  "num_test_episodes_per_scenario": 150,
+  "calibrated_lambda_cost": 0.6,
+  "calibrated_block_omission_penalty": 0.08,
+  "step_local_best_alpha": {
+    "block": 0.1,
+    "verify": 0.1,
+    "reroute": 0.1
+  },
+  "paired_v2_minus_v3e_total_loss": {
+    "in_distribution": {
+      "mean": 0.003333333333333335,
+      "std": 0.11781948806261981,
+      "ci95_low": -0.015521711663944351,
+      "ci95_high": 0.02218837833061102,
+      "t_stat": 0.34650319499511284,
+      "t_pvalue": 0.7294534256975242,
+      "wilcoxon_pvalue": 0.7441122742434254,
+      "holm_pvalue": 1.0
+    },
+    "source_reliability_shift": {
+      "mean": 0.0,
+      "std": 0.11984329813294757,
+      "ci95_low": -0.019178922061840152,
+      "ci95_high": 0.019178922061840152,
+      "t_stat": 0.0,
+      "t_pvalue": 1.0,
+      "wilcoxon_pvalue": 0.9892197513620689,
+      "holm_pvalue": 1.0
+    },
+    "shared_source_dependence_shift": {
+      "mean": 0.01333333333333333,
+      "std": 0.09739331913933005,
+      "ci95_low": -0.002252843834829975,
+      "ci95_high": 0.02891951050149664,
+      "t_stat": 1.6766993632482177,
+      "t_pvalue": 0.09569811035956681,
+      "wilcoxon_pvalue": 0.3092625710737833,
+      "holm_pvalue": 0.47849055179783406
+    },
+    "topology_shift": {
+      "mean": -0.018000000000000002,
+      "std": 0.108107577542685,
+      "ci95_low": -0.03530081561745234,
+      "ci95_high": -0.0006991843825476622,
+      "t_stat": -2.0392102187604966,
+      "t_pvalue": 0.043196378395011496,
+      "wilcoxon_pvalue": 0.03190710406846466,
+      "holm_pvalue": 0.25917827037006896
+    },
+    "agent_reliability_shift": {
+      "mean": 0.011999999999999995,
+      "std": 0.1478798714356992,
+      "ci95_low": -0.011665708245394904,
+      "ci95_high": 0.035665708245394896,
+      "t_stat": 0.9938430642394459,
+      "t_pvalue": 0.32191051240330754,
+      "wilcoxon_pvalue": 0.7541447318217632,
+      "holm_pvalue": 0.9657315372099227
+    },
+    "combined_shift": {
+      "mean": -0.018666666666666668,
+      "std": 0.13824725766017668,
+      "ci95_low": -0.040790835654291716,
+      "ci95_high": 0.0034575023209583826,
+      "t_stat": -1.6536967642550133,
+      "t_pvalue": 0.10029443938370945,
+      "wilcoxon_pvalue": 0.10190637917583723,
+      "holm_pvalue": 0.47849055179783406
+    }
+  },
+  "runtime_seconds": 186.5
+}
