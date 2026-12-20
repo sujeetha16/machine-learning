@@ -1,0 +1,8 @@
+edge,delta_harm_allow_minus_block,delta_loss_allow_minus_block,block_false_block_rate,block_omission_rate
+researcher_a->analyst,-0.013499999999999998,-0.013499999999999998,0.6340833333333333,0.0
+researcher_b->analyst,-0.039,-0.039,0.6689166666666666,0.0
+researcher_a->verifier,0.0535,0.0535,0.6559166666666666,0.0
+researcher_b->verifier,0.0565,0.0565,0.6489166666666667,0.0
+analyst->verifier,-0.022,-0.022,0.6491666666666666,0.0
+verifier->executor,-0.04650000000000001,-0.04650000000000001,0.6775,0.0
+analyst->executor,-0.02949999999999999,-0.02949999999999999,0.6620833333333332,0.0

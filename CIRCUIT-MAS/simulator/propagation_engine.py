@@ -106,8 +106,16 @@ class PropagationEngine:
         msg_counter = 0
         total_cost = 0.0
         num_interventions = 0
+        num_incorrect_messages = 0
         num_false_interventions = 0
         num_true_interventions = 0
+        num_blocks = 0
+        num_false_blocks = 0
+        num_verifications = 0
+        num_false_verifications = 0
+        num_false_verify_drops = 0
+        claims_with_true_intervention: set[str] = set()
+        omission_cost_weight = float(self.config.get("omission_cost_weight", 0.5))
         remaining_budget = self.max_budget
 
         # Frontier of active messages scheduled for forwarding at the next step
@@ -266,6 +274,9 @@ class PropagationEngine:
                     total_cost += outcome.cost
                     remaining_budget = max(0.0, remaining_budget - outcome.cost)
 
+                    if not is_ok:
+                        num_incorrect_messages += 1
+
                     intervened = decision.action != InterventionAction.ALLOW
                     if intervened:
                         num_interventions += 1
@@ -273,11 +284,24 @@ class PropagationEngine:
                             num_false_interventions += 1
                         else:
                             num_true_interventions += 1
+                            claims_with_true_intervention.add(cid)
                             if cid in claim_first_error_step:
                                 claim_recovery_steps.append(step - claim_first_error_step[cid])
 
+                    if decision.action in (InterventionAction.BLOCK, InterventionAction.QUARANTINE):
+                        num_blocks += 1
+                        if is_ok:
+                            num_false_blocks += 1
+                    elif decision.action == InterventionAction.VERIFY:
+                        num_verifications += 1
+                        if is_ok:
+                            num_false_verifications += 1
+                            if not outcome.delivered:
+                                num_false_verify_drops += 1
+
                     effective_ok = True if outcome.corrected_to_valid else is_ok
-                    if not effective_ok and not parent_msg.ground_truth.is_correct:
+                    # Corrected: an error only propagates across an edge if the message was DELIVERED.
+                    if outcome.delivered and not effective_ok and not parent_msg.ground_truth.is_correct:
                         claim_propagated_error[cid] = True
 
                     reached_exec = False
@@ -351,21 +375,24 @@ class PropagationEngine:
 
             frontier = next_frontier
 
-        # Final executor decision per claim (majority over delivered messages; omission = not correct)
+        # Final executor decision per claim (majority over delivered messages; omission tracked explicitly)
         claim_outcomes: dict[str, bool] = {}
         claim_harmful: dict[str, bool] = {}
+        claim_omitted: dict[str, bool] = {}
         for cid in claim_ids:
             received = executor_received_states[cid]
             if not received:
-                # Blocked all paths: safe from harmful incorrect action, but task accuracy suffers
+                # Blocked all paths: safe from harmful incorrect action, but explicitly omitted
                 claim_outcomes[cid] = False
                 claim_harmful[cid] = False
+                claim_omitted[cid] = True
             else:
                 # Tie breaks toward incorrect (conservative harmful-action accounting)
                 num_ok = sum(1 for x in received if x)
                 majority_ok = num_ok > (len(received) / 2.0)
                 claim_outcomes[cid] = majority_ok
                 claim_harmful[cid] = not majority_ok
+                claim_omitted[cid] = False
 
         return EpisodeResult(
             episode_idx=episode_idx,
@@ -375,13 +402,22 @@ class PropagationEngine:
             claim_harmful=claim_harmful,
             claim_reached_executor=claim_reached_executor,
             claim_incorrect_reached_executor=claim_incorrect_reached_executor,
+            claim_omitted=claim_omitted,
             claim_propagated_error=claim_propagated_error,
             claim_had_error_origin=claim_had_error_origin,
             total_intervention_cost=total_cost,
             num_interventions=num_interventions,
             num_messages=len(step_logs),
+            num_incorrect_messages=num_incorrect_messages,
             num_false_interventions=num_false_interventions,
             num_true_interventions=num_true_interventions,
+            num_blocks=num_blocks,
+            num_false_blocks=num_false_blocks,
+            num_verifications=num_verifications,
+            num_false_verifications=num_false_verifications,
+            num_false_verify_drops=num_false_verify_drops,
+            claims_with_true_intervention=claims_with_true_intervention,
+            omission_cost_weight=omission_cost_weight,
             recovery_steps=claim_recovery_steps,
             step_logs=step_logs,
         )

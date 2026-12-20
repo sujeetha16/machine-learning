@@ -78,11 +78,14 @@ def run_ablation(config_path: str | Path, output_dir: str | Path | None = None) 
             {
                 "variant": name,
                 "harmful_rate_mean": s["harmful_action_rate"]["mean"],
-                "harmful_rate_cvar": s["harmful_rate_cvar"],
+                "omission_rate_mean": s["omission_rate"]["mean"],
                 "task_accuracy_mean": s["task_accuracy"]["mean"],
+                "total_loss_mean": s["total_decision_loss"]["mean"],
+                "loss_cvar": s["decision_loss_cvar"],
                 "cost_mean": s["intervention_cost"]["mean"],
                 "precision": s["intervention_precision"],
-                "recall": s["intervention_recall"],
+                "recall_msg": s["intervention_recall_message"],
+                "recall_claim": s["intervention_recall_claim"],
             }
             for name, s in summaries.items()
         ]
@@ -93,15 +96,16 @@ def run_ablation(config_path: str | Path, output_dir: str | Path | None = None) 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run CIRCUIT-MAS ablation study.")
     parser.add_argument("--config", default="configs/baselines.yaml")
-    parser.add_argument("--output-dir", default="results")
+    parser.add_argument("--output-dir", default="results/v2_corrected")
     args = parser.parse_args()
     report = run_ablation(args.config, args.output_dir)
     print("=== Ablation Study ===")
     for name, s in report["variants"].items():
         print(
-            f"{name:24s} | harmful={s['harmful_action_rate']['mean']:.4f} "
-            f"| cvar={s['harmful_rate_cvar']:.4f} "
+            f"{name:24s} | harm={s['harmful_action_rate']['mean']:.4f} "
+            f"| omit={s['omission_rate']['mean']:.4f} "
             f"| acc={s['task_accuracy']['mean']:.4f} "
+            f"| loss={s['total_decision_loss']['mean']:.4f} "
             f"| cost={s['intervention_cost']['mean']:.3f}"
         )
 

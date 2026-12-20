@@ -1,0 +1,177 @@
+{
+  "vectorization_benchmark": {
+    "n_samples": 2000,
+    "sklearn_seconds": 0.889451,
+    "folded_seconds": 0.005214,
+    "speedup_factor": 170.6,
+    "max_abs_diff": 1.6653345369377348e-16
+  },
+  "pareto_sweep": [
+    {
+      "lambda_omission": 0.25,
+      "lambda_cost": 0.05,
+      "harmful_rate": 0.32466666666666666,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6753333333333332,
+      "total_loss": 0.32466666666666666,
+      "cost": 1.8000000000000007
+    },
+    {
+      "lambda_omission": 0.25,
+      "lambda_cost": 0.2,
+      "harmful_rate": 0.324,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6759999999999999,
+      "total_loss": 0.324,
+      "cost": 1.8000000000000007
+    },
+    {
+      "lambda_omission": 0.25,
+      "lambda_cost": 0.5,
+      "harmful_rate": 0.29866666666666664,
+      "omission_rate": 0.128,
+      "task_accuracy": 0.5733333333333334,
+      "total_loss": 0.3626666666666667,
+      "cost": 1.7777333333333332
+    },
+    {
+      "lambda_omission": 0.5,
+      "lambda_cost": 0.05,
+      "harmful_rate": 0.32466666666666666,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6753333333333332,
+      "total_loss": 0.32466666666666666,
+      "cost": 1.8000000000000007
+    },
+    {
+      "lambda_omission": 0.5,
+      "lambda_cost": 0.2,
+      "harmful_rate": 0.3253333333333333,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6746666666666666,
+      "total_loss": 0.3253333333333333,
+      "cost": 1.7856000000000005
+    },
+    {
+      "lambda_omission": 0.5,
+      "lambda_cost": 0.5,
+      "harmful_rate": 0.3,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.7,
+      "total_loss": 0.3,
+      "cost": 1.741333333333333
+    },
+    {
+      "lambda_omission": 1.0,
+      "lambda_cost": 0.05,
+      "harmful_rate": 0.3253333333333333,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6746666666666666,
+      "total_loss": 0.3253333333333333,
+      "cost": 1.7845333333333337
+    },
+    {
+      "lambda_omission": 1.0,
+      "lambda_cost": 0.2,
+      "harmful_rate": 0.3293333333333333,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6706666666666666,
+      "total_loss": 0.3293333333333333,
+      "cost": 1.725866666666667
+    },
+    {
+      "lambda_omission": 1.0,
+      "lambda_cost": 0.5,
+      "harmful_rate": 0.2866666666666667,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.7133333333333334,
+      "total_loss": 0.2866666666666667,
+      "cost": 1.6419999999999997
+    }
+  ],
+  "equal_budget_sweep": [
+    {
+      "max_budget": 0.6,
+      "harmful_rate": 0.33599999999999997,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6639999999999999,
+      "total_loss": 0.33599999999999997,
+      "cost_used": 0.5
+    },
+    {
+      "max_budget": 1.2,
+      "harmful_rate": 0.3333333333333333,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6666666666666666,
+      "total_loss": 0.3333333333333333,
+      "cost_used": 1.1500000000000004
+    },
+    {
+      "max_budget": 1.8,
+      "harmful_rate": 0.32466666666666666,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.6753333333333332,
+      "total_loss": 0.32466666666666666,
+      "cost_used": 1.8000000000000007
+    },
+    {
+      "max_budget": 3.0,
+      "harmful_rate": 0.29800000000000004,
+      "omission_rate": 0.0,
+      "task_accuracy": 0.7020000000000001,
+      "total_loss": 0.29800000000000004,
+      "cost_used": 3.0
+    }
+  ],
+  "paired_counterfactual_edges": [
+    {
+      "edge": "researcher_a->analyst",
+      "delta_harm_allow_minus_block": -0.013499999999999998,
+      "delta_loss_allow_minus_block": -0.013499999999999998,
+      "block_false_block_rate": 0.6340833333333333,
+      "block_omission_rate": 0.0
+    },
+    {
+      "edge": "researcher_b->analyst",
+      "delta_harm_allow_minus_block": -0.039,
+      "delta_loss_allow_minus_block": -0.039,
+      "block_false_block_rate": 0.6689166666666666,
+      "block_omission_rate": 0.0
+    },
+    {
+      "edge": "researcher_a->verifier",
+      "delta_harm_allow_minus_block": 0.0535,
+      "delta_loss_allow_minus_block": 0.0535,
+      "block_false_block_rate": 0.6559166666666666,
+      "block_omission_rate": 0.0
+    },
+    {
+      "edge": "researcher_b->verifier",
+      "delta_harm_allow_minus_block": 0.0565,
+      "delta_loss_allow_minus_block": 0.0565,
+      "block_false_block_rate": 0.6489166666666667,
+      "block_omission_rate": 0.0
+    },
+    {
+      "edge": "analyst->verifier",
+      "delta_harm_allow_minus_block": -0.022,
+      "delta_loss_allow_minus_block": -0.022,
+      "block_false_block_rate": 0.6491666666666666,
+      "block_omission_rate": 0.0
+    },
+    {
+      "edge": "verifier->executor",
+      "delta_harm_allow_minus_block": -0.04650000000000001,
+      "delta_loss_allow_minus_block": -0.04650000000000001,
+      "block_false_block_rate": 0.6775,
+      "block_omission_rate": 0.0
+    },
+    {
+      "edge": "analyst->executor",
+      "delta_harm_allow_minus_block": -0.02949999999999999,
+      "delta_loss_allow_minus_block": -0.02949999999999999,
+      "block_false_block_rate": 0.6620833333333332,
+      "block_omission_rate": 0.0
+    }
+  ]
+}

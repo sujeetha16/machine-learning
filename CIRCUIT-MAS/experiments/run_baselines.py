@@ -87,8 +87,12 @@ def run_baselines(config_path: str | Path, output_dir: str | Path | None = None)
     costs = cfg.get("intervention_costs", {})
     cvar_alpha = float(cfg.get("cvar_alpha", 0.90))
     lam = float(cfg.get("lambda_cost", 0.20))
+    lam_o = float(cfg.get("omission_cost_weight", 0.50))
     max_budget = float(cfg.get("max_budget_per_episode", 1.8))
     v_det = float(cfg.get("verifier_detection_prob", 0.80))
+    v_fp = float(cfg.get("verifier_false_positive_prob", 0.08))
+    val_seed = int(cfg.get("val_seed", seed + 9000))
+    num_val = int(cfg.get("num_val_episodes", 120))
 
     # 1. Fit models strictly on disjoint training seeds
     train_logs = _collect_training_logs(engine, train_seed, num_train)
@@ -106,6 +110,30 @@ def run_baselines(config_path: str | Path, output_dir: str | Path | None = None)
         use_graph_features=True,
     )
     graph_model.fit_from_logs(train_logs)
+
+    # 1b. Calibrate base_lambda strictly on disjoint validation episodes (train/val/test split)
+    candidate_lambdas = [0.05, 0.15, 0.30, 0.60]
+    best_val_lam = lam
+    best_val_loss = float("inf")
+    for cand_lam in candidate_lambdas:
+        val_ctrl = BudgetedOptimizationController(
+            risk_estimator=dep_est,
+            graph_model=graph_model,
+            intervention_costs=costs,
+            max_budget=max_budget,
+            base_lambda=cand_lam,
+            lambda_omission=lam_o,
+            verifier_detection_prob=v_det,
+            verifier_false_positive_prob=v_fp,
+        )
+        val_losses = [
+            engine.run_episode(val_ctrl, seed=val_seed, episode_idx=i).total_decision_loss
+            for i in range(num_val)
+        ]
+        mean_val = float(np.mean(val_losses))
+        if mean_val < best_val_loss:
+            best_val_loss = mean_val
+            best_val_lam = cand_lam
 
     # 2. Construct the 7 benchmark controllers
     controllers = {
@@ -126,19 +154,23 @@ def run_baselines(config_path: str | Path, output_dir: str | Path | None = None)
         "greedy_risk_aware": GreedyRiskAwareController(
             risk_estimator=dep_est,
             intervention_costs=costs,
-            lambda_cost=lam,
+            lambda_cost=best_val_lam,
+            lambda_omission=lam_o,
             use_causal_weighting=True,
             verifier_detection_prob=v_det,
+            verifier_false_positive_prob=v_fp,
         ),
         "circuit_mas_full": BudgetedOptimizationController(
             risk_estimator=dep_est,
             graph_model=graph_model,
             intervention_costs=costs,
             max_budget=max_budget,
-            base_lambda=lam,
+            base_lambda=best_val_lam,
+            lambda_omission=lam_o,
             use_dependence_blend=True,
             use_budget_shadow_price=True,
             verifier_detection_prob=v_det,
+            verifier_false_positive_prob=v_fp,
         ),
     }
 
@@ -157,14 +189,14 @@ def run_baselines(config_path: str | Path, output_dir: str | Path | None = None)
     test_logs = [log for r in all_results["no_intervention"] for log in r.step_logs]
     calibration = _eval_calibration(test_logs, dep_est, graph_model)
 
-    # Paired tests vs. no_intervention with Holm-Bonferroni correction
-    base_harm = [r.harmful_action_rate for r in all_results["no_intervention"]]
+    # Paired tests on total_decision_loss vs. no_intervention with Holm-Bonferroni correction
+    base_loss = [r.total_decision_loss for r in all_results["no_intervention"]]
     raw_p = {}
     paired_tests = {}
     for name in controllers:
         if name == "no_intervention":
             continue
-        t = paired_difference_test(base_harm, [r.harmful_action_rate for r in all_results[name]])
+        t = paired_difference_test(base_loss, [r.total_decision_loss for r in all_results[name]])
         paired_tests[name] = t
         raw_p[name] = t["t_pvalue"]
     adj_p = holm_bonferroni(raw_p)
@@ -175,10 +207,13 @@ def run_baselines(config_path: str | Path, output_dir: str | Path | None = None)
         "experiment": cfg.get("experiment_name", "baselines"),
         "seed": seed,
         "train_seed": train_seed,
+        "val_seed": val_seed,
+        "calibrated_lambda_cost": best_val_lam,
+        "omission_cost_weight": lam_o,
         "num_episodes": num_episodes,
         "calibration": calibration,
         "summaries": summaries,
-        "paired_vs_no_intervention": paired_tests,
+        "paired_loss_vs_no_intervention": paired_tests,
     }
 
     if output_dir is not None:
@@ -192,14 +227,17 @@ def run_baselines(config_path: str | Path, output_dir: str | Path | None = None)
                 {
                     "controller": name,
                     "harmful_rate_mean": s["harmful_action_rate"]["mean"],
-                    "harmful_rate_cvar": s["harmful_rate_cvar"],
-                    "propagation_rate_mean": s["error_propagation_rate"]["mean"],
+                    "omission_rate_mean": s["omission_rate"]["mean"],
                     "task_accuracy_mean": s["task_accuracy"]["mean"],
+                    "total_loss_mean": s["total_decision_loss"]["mean"],
+                    "loss_cvar": s["decision_loss_cvar"],
+                    "propagation_rate_mean": s["error_propagation_rate"]["mean"],
                     "cost_mean": s["intervention_cost"]["mean"],
-                    "overhead_mean": s["communication_overhead"]["mean"],
-                    "precision": s["intervention_precision"],
-                    "recall": s["intervention_recall"],
-                    "holm_p_vs_none": adj_p.get(name, 1.0),
+                    "false_block_rate": s["pooled_false_block_rate"],
+                    "false_verify_rate": s["pooled_false_verification_rate"],
+                    "recall_msg": s["intervention_recall_message"],
+                    "recall_claim": s["intervention_recall_claim"],
+                    "holm_p_loss_vs_none": adj_p.get(name, 1.0),
                 }
             )
         pd.DataFrame(rows).to_csv(out / "baselines_summary.csv", index=False)
@@ -210,17 +248,18 @@ def run_baselines(config_path: str | Path, output_dir: str | Path | None = None)
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run CIRCUIT-MAS baseline benchmark.")
     parser.add_argument("--config", default="configs/baselines.yaml")
-    parser.add_argument("--output-dir", default="results")
+    parser.add_argument("--output-dir", default="results/v2_corrected")
     args = parser.parse_args()
     report = run_baselines(args.config, args.output_dir)
-    print("=== Baseline Benchmark (Paired Episodes) ===")
+    print(f"=== Corrected Baseline Benchmark (val lambda_cost={report['calibrated_lambda_cost']}, lambda_o={report['omission_cost_weight']}) ===")
     for name, s in report["summaries"].items():
         print(
-            f"{name:26s} | harmful={s['harmful_action_rate']['mean']:.4f} "
-            f"| cvar={s['harmful_rate_cvar']:.4f} "
+            f"{name:25s} | harm={s['harmful_action_rate']['mean']:.4f} "
+            f"| omit={s['omission_rate']['mean']:.4f} "
             f"| acc={s['task_accuracy']['mean']:.4f} "
+            f"| loss={s['total_decision_loss']['mean']:.4f} "
             f"| cost={s['intervention_cost']['mean']:.3f} "
-            f"| prec={s['intervention_precision']:.3f}"
+            f"| f_blk={s['pooled_false_block_rate']:.3f}"
         )
     cal = report["calibration"]
     print(

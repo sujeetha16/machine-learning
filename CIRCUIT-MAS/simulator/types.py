@@ -112,30 +112,54 @@ class EpisodeResult:
     claim_harmful: dict[str, bool]  # claim_id -> True if executor acted on incorrect claim
     claim_reached_executor: dict[str, bool]
     claim_incorrect_reached_executor: dict[str, bool]
-    claim_propagated_error: dict[str, bool]
-    claim_had_error_origin: dict[str, bool]
-    total_intervention_cost: float
-    num_interventions: int
-    num_messages: int
-    num_false_interventions: int  # intervened on a actually-correct message
-    num_true_interventions: int  # intervened on an actually-incorrect message
+    claim_omitted: dict[str, bool] = field(default_factory=dict)  # claim_id -> True if executor received no messages
+    claim_propagated_error: dict[str, bool] = field(default_factory=dict)
+    claim_had_error_origin: dict[str, bool] = field(default_factory=dict)
+    total_intervention_cost: float = 0.0
+    num_interventions: int = 0
+    num_messages: int = 0
+    num_incorrect_messages: int = 0
+    num_false_interventions: int = 0  # non-ALLOW on an actually-correct message
+    num_true_interventions: int = 0  # non-ALLOW on an actually-incorrect message
+    num_blocks: int = 0
+    num_false_blocks: int = 0  # destructive BLOCK/QUARANTINE on a correct message
+    num_verifications: int = 0
+    num_false_verifications: int = 0  # VERIFY on a correct message
+    num_false_verify_drops: int = 0  # VERIFY that falsely dropped a correct message
+    claims_with_true_intervention: set[str] = field(default_factory=set)
+    omission_cost_weight: float = 0.5
     recovery_steps: list[int] = field(default_factory=list)
     step_logs: list[StepLog] = field(default_factory=list)
 
     @property
     def harmful_action_rate(self) -> float:
+        """Fraction of all claims where executor received >=1 message and decided incorrectly."""
         if not self.claim_harmful:
             return 0.0
         return sum(self.claim_harmful.values()) / len(self.claim_harmful)
 
     @property
+    def omission_rate(self) -> float:
+        """Fraction of all claims where executor received zero messages (omitted decision)."""
+        if not self.claim_omitted:
+            return 0.0
+        return sum(self.claim_omitted.values()) / len(self.claim_omitted)
+
+    @property
     def task_accuracy(self) -> float:
+        """Fraction of all claims where executor received >=1 message and decided correctly."""
         if not self.claim_outcomes:
             return 0.0
         return sum(self.claim_outcomes.values()) / len(self.claim_outcomes)
 
     @property
+    def total_decision_loss(self) -> float:
+        """Harmful-action rate + omission_cost_weight * omission_rate."""
+        return float(self.harmful_action_rate + self.omission_cost_weight * self.omission_rate)
+
+    @property
     def error_propagation_rate(self) -> float:
+        """Fraction of claims with an incorrect message successfully delivered downstream."""
         return sum(self.claim_propagated_error.values()) / max(1, self.num_claims)
 
     @property
@@ -144,9 +168,31 @@ class EpisodeResult:
 
     @property
     def false_intervention_rate(self) -> float:
+        """Fraction of all non-ALLOW interventions applied to correct messages."""
         if self.num_interventions == 0:
             return 0.0
         return self.num_false_interventions / self.num_interventions
+
+    @property
+    def false_block_rate(self) -> float:
+        """Fraction of BLOCK/QUARANTINE actions applied to correct messages."""
+        if self.num_blocks == 0:
+            return 0.0
+        return self.num_false_blocks / self.num_blocks
+
+    @property
+    def false_verification_rate(self) -> float:
+        """Fraction of VERIFY actions applied to correct messages."""
+        if self.num_verifications == 0:
+            return 0.0
+        return self.num_false_verifications / self.num_verifications
+
+    @property
+    def false_verify_drop_rate(self) -> float:
+        """Fraction of VERIFY actions that erroneously dropped a correct message."""
+        if self.num_verifications == 0:
+            return 0.0
+        return self.num_false_verify_drops / self.num_verifications
 
     @property
     def communication_overhead(self) -> float:

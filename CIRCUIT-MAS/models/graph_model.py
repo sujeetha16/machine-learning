@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Iterable
 
 import numpy as np
@@ -75,6 +76,14 @@ class GraphRiskModel:
         self.scaler = StandardScaler()
         self.clf = LogisticRegression(C=c_reg, max_iter=1000, random_state=42)
         self._fitted = False
+        self._agent_idx = {a: i for i, a in enumerate(DEFAULT_AGENTS)}
+        self._src_idx = {s: i for i, s in enumerate(self.source_vocab)}
+        self._n_agents = len(DEFAULT_AGENTS)
+        self._n_sources = len(self.source_vocab)
+        self._w_eff: np.ndarray | None = None
+        self._w_list: list[float] = []
+        self._b_eff: float = 0.0
+        self._constant_prob: float = 0.15
 
     def _featurize_obs(self, obs: AgentObservation) -> np.ndarray:
         return _extract_feature_vector(
@@ -123,13 +132,68 @@ class GraphRiskModel:
             return
         self.clf.fit(x_scaled, y)
         self._fitted = True
+        self._fold_linear_params()
 
-    def predict_error_prob(self, obs: AgentObservation) -> float:
+    def _fold_linear_params(self) -> None:
+        """Fold StandardScaler parameters into LogisticRegression weights.
+
+        For binary logistic regression:
+            z = ((x - mean) / scale) @ coef + intercept
+              = x @ (coef / scale) + (intercept - sum(coef * mean / scale))
+        Zero-variance features are handled safely using scale == 0 -> 1.0
+        (matching scikit-learn StandardScaler's internal convention).
+        """
+        coef = self.clf.coef_[0].astype(np.float64)
+        intercept = float(self.clf.intercept_[0])
+        mean = self.scaler.mean_.astype(np.float64)
+        scale = np.where(self.scaler.scale_ == 0.0, 1.0, self.scaler.scale_.astype(np.float64))
+        w_eff = coef / scale
+        b_eff = intercept - float(np.dot(w_eff, mean))
+        self._w_eff = w_eff
+        self._w_list = [float(v) for v in w_eff]
+        self._b_eff = float(b_eff)
+
+    def predict_error_prob_sklearn(self, obs: AgentObservation) -> float:
+        """Reference scikit-learn prediction kept for numerical-equivalence testing."""
         if not self._fitted:
-            return float(getattr(self, "_constant_prob", 0.15))
+            return float(self._constant_prob)
         x = self._featurize_obs(obs).reshape(1, -1)
         x_scaled = self.scaler.transform(x)
         return float(self.clf.predict_proba(x_scaled)[0, 1])
+
+    def predict_error_prob(self, obs: AgentObservation) -> float:
+        """Fast scalar-folded prediction mathematically identical to sklearn."""
+        if not self._fitted:
+            return float(self._constant_prob)
+        w = self._w_list
+        z = self._b_eff
+        s_idx = self._agent_idx.get(obs.sender_id)
+        if s_idx is not None:
+            z += w[s_idx]
+        r_idx = self._agent_idx.get(obs.receiver_id)
+        if r_idx is not None:
+            z += w[self._n_agents + r_idx]
+        offset = 2 * self._n_agents
+        z += w[offset] * float(obs.step)
+        offset += 1
+        if self.use_provenance:
+            src_i = self._src_idx.get(obs.source_id)
+            if src_i is not None:
+                z += w[offset + src_i]
+            offset += self._n_sources
+        if self.use_graph_features:
+            z += (
+                w[offset] * float(obs.ancestry_depth)
+                + w[offset + 1] * float(obs.shared_source_agent_count)
+                + w[offset + 2] * float(obs.same_claim_agreeing_messages)
+                + w[offset + 3] * float(obs.distinct_sources_for_claim)
+                + w[offset + 4] * float(obs.path_risk_degree)
+            )
+        # Numerically stable sigmoid matching sklearn's expit
+        if z >= 0.0:
+            return float(1.0 / (1.0 + math.exp(-z)))
+        ez = math.exp(z)
+        return float(ez / (1.0 + ez))
 
     def predict_downstream_risk_reduction(self, obs: AgentObservation) -> float:
         """Estimate expected causal risk reduction Delta_e from blocking/verifying this edge.
